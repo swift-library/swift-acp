@@ -1,0 +1,19 @@
+{
+  "repository": "swift-library/swift-acp",
+  "version_file": "VERSION",
+  "version_pattern": "^([^\\n]+)\\n?$",
+  "changelog": "CHANGELOG.md",
+  "platforms": {
+    "iOS": [
+      18,
+      26,
+      27
+    ],
+    "macOS": [
+      15,
+      26,
+      27
+    ]
+  },
+  "minimum_swift": "6.3"
+}
