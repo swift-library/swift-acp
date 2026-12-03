@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+
+swift_flags=(--build-system native --disable-automatic-resolution --disable-index-store)
+if [[ -n "${ACP_SWIFT_EXTRA_FLAGS:-}" ]]; then
+  read -r -a extra_flags <<< "$ACP_SWIFT_EXTRA_FLAGS"
+  swift_flags+=("${extra_flags[@]}")
+fi
+
+swift test "${swift_flags[@]}" --filter ACPProtocolGeneratorTests
+
+mkdir -p "$repo_root/.build"
+tmp_dir="$(mktemp -d "$repo_root/.build/check-generation.XXXXXX")"
+trap 'rm -rf "$tmp_dir"' EXIT
+
+swift run "${swift_flags[@]}" acp-protocol-generator generate \
+  --schema-root "$repo_root/Vendor/ACPProtocolSchema" \
+  --output-root "$tmp_dir/run1" \
+  --output-kind all \
+  --inventory-out "$tmp_dir/api-inventory-1.json" \
+  --quiet
+
+swift run "${swift_flags[@]}" acp-protocol-generator generate \
+  --schema-root "$repo_root/Vendor/ACPProtocolSchema" \
+  --output-root "$tmp_dir/run2" \
+  --output-kind all \
+  --inventory-out "$tmp_dir/api-inventory-2.json" \
+  --quiet
+
+diff -ru "$tmp_dir/run1" "$tmp_dir/run2"
+diff -u "$repo_root/Vendor/ACPProtocolSchema/api-inventory.json" "$tmp_dir/api-inventory-1.json"
+echo "check-generation OK: deterministic outputs and api-inventory.json verified"

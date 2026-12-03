@@ -7,6 +7,9 @@ Read `README.md` first for repository purpose and entry points.
 - Before changing versions, dependencies, packaging or release workflows, read
   the organization `VERSIONING.md` (`swift-library/.github/VERSIONING.md`) and
   `Documentation/Reference/Release.md`.
+- Before refreshing upstream ACP schemas or generator outputs, read
+  `Vendor/ACPProtocolSchema/README.md` and run `scripts/check-spec` and
+  `scripts/check-generation`.
 - Read `Documentation/README.md` before placing documentation and
   `Documentation/Architecture/README.md` before changing package structure.
 
@@ -35,9 +38,13 @@ Read `README.md` first for repository purpose and entry points.
   with the new minimums or upgrade path, and leave the version bump to release
   preparation.
 
-### Dependencies and module boundaries
+### Domain-agnostic purity & dependency boundaries
 
-- Keep `ACPProtocol` free of third-party dependencies (Swift standard library
-  and `Foundation` only). Keep runtime dependencies limited to official Apple
-  and Swift Server Workgroup packages.
+- Keep `swift-acp` strictly domain-agnostic and independent of any downstream
+  application, gateway, UI, or vendor-specific agent preset.
+- Keep all runtime library targets (`ACPRuntime`, `ACPProtocol`, `ACPClient`,
+  `ACPAgent`, `_ACPProcess`, `ACPStdio`, `ACPTestingSupport`) free of
+  third-party dependencies (Swift standard library and `Foundation` only).
 - Keep `ACPTestingSupport` free of `XCTest` and `Testing` imports.
+- Never hand-edit vendored schema files under `Vendor/ACPProtocolSchema/stable/`
+  or `Vendor/ACPProtocolSchema/experimental/`.

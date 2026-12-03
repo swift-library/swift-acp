@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+vendor="$repo_root/Vendor/ACPProtocolSchema"
+
+python3 - "$vendor" <<'PY'
+import hashlib, json, pathlib, re, sys
+
+vendor = pathlib.Path(sys.argv[1])
+lock = json.loads((vendor / "upstream.lock.json").read_text(encoding="utf-8"))
+
+if lock.get("schema") != "swift-acp.acp-protocol-schema.lock.v1":
+    raise SystemExit("Unsupported upstream.lock.json schema version")
+
+upstream = lock.get("upstream", {})
+if upstream.get("repository") != "agentclientprotocol/agent-client-protocol":
+    raise SystemExit("Unexpected upstream repository")
+if not re.fullmatch(r"[0-9a-f]{40}", upstream.get("commit", "")):
+    raise SystemExit("upstream.commit must be a 40-char lowercase SHA-1")
+if not re.fullmatch(r"schema-v[0-9]+\.[0-9]+\.[0-9]+", upstream.get("tag", "")):
+    raise SystemExit("upstream.tag must match schema-vMAJOR.MINOR.PATCH")
+
+for surface in ("stable", "experimental"):
+    art = lock["artifacts"][surface]
+    surface_dir = vendor / art["path"]
+    manifest_path = vendor / art["manifest"]
+    manifest_bytes = manifest_path.read_bytes()
+    actual_manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+    if actual_manifest_sha != art["manifestSha256"]:
+        raise SystemExit(f"{surface} manifestSha256 mismatch")
+
+    expected_lines = {}
+    for line in manifest_bytes.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        digest, rel = line.split("  ", 1)
+        expected_lines[rel] = digest
+
+    if expected_lines != art["files"]:
+        raise SystemExit(f"{surface} manifest entries do not match upstream.lock.json")
+
+    actual_files = sorted(p.relative_to(surface_dir).as_posix() for p in surface_dir.rglob("*.json"))
+    if actual_files != sorted(expected_lines.keys()):
+        raise SystemExit(f"{surface} file list drift: {actual_files} vs {sorted(expected_lines.keys())}")
+
+    for rel, expected_digest in expected_lines.items():
+        actual_digest = hashlib.sha256((surface_dir / rel).read_bytes()).hexdigest()
+        if actual_digest != expected_digest:
+            raise SystemExit(f"SHA-256 mismatch for {surface}/{rel}")
+
+adoption = json.loads((vendor / "method-adoption.json").read_text(encoding="utf-8"))
+if adoption.get("schema") != "swift-acp.method-adoption.v1":
+    raise SystemExit("Unsupported method-adoption.json schema")
+if adoption.get("upstreamTag") != upstream["tag"]:
+    raise SystemExit("method-adoption.json upstreamTag does not match lockfile")
+
+ops = adoption.get("operations", [])
+seen_keys = set()
+for op in ops:
+    key = (op["surface"], op["receivingSide"], op["method"], op["kind"])
+    if key in seen_keys:
+        raise SystemExit(f"Duplicate operation key in method-adoption.json: {key}")
+    seen_keys.add(key)
+    if op["binding"] not in ("generated", "manual", "excluded", "runtime"):
+        raise SystemExit(f"Invalid binding classification: {op}")
+    if not op.get("requestType"):
+        raise SystemExit(f"Missing requestType: {op}")
+    if op["kind"] == "request" and not op.get("responseType"):
+        raise SystemExit(f"Request missing responseType: {op}")
+
+# Verify 100% coverage of x-method/x-side definitions in both schemas and meta files
+for surface, schema_rel, meta_rel in [
+    ("stable", "stable/schema.json", "stable/meta.json"),
+    ("experimental", "experimental/schema.unstable.json", "experimental/meta.unstable.json"),
+]:
+    schema = json.loads((vendor / schema_rel).read_text(encoding="utf-8"))
+    meta = json.loads((vendor / meta_rel).read_text(encoding="utf-8"))
+    defs = schema["$defs"]
+    schema_keys = set()
+    for def_name, d in defs.items():
+        if isinstance(d, dict) and d.get("x-side") and d.get("x-method"):
+            kind = "notification" if def_name.endswith("Notification") else "request"
+            schema_keys.add((surface, d["x-side"], d["x-method"], kind))
+    adopted_surface_keys = {k for k in seen_keys if k[0] == surface}
+    if schema_keys != adopted_surface_keys:
+        missing = sorted(schema_keys - adopted_surface_keys)
+        extra = sorted(adopted_surface_keys - schema_keys)
+        raise SystemExit(f"{surface} adoption drift: missing={missing}, extra={extra}")
+
+    meta_methods = set()
+    for group in ("agentMethods", "clientMethods", "protocolMethods", "proxyMethods"):
+        meta_methods.update(meta.get(group, {}).values())
+    adopted_methods = {k[2] for k in adopted_surface_keys}
+    if meta_methods != adopted_methods:
+        raise SystemExit(f"{surface} meta method drift: {sorted(meta_methods ^ adopted_methods)}")
+
+stable_ops = [o for o in ops if o["surface"] == "stable"]
+stable_reqs = sum(1 for o in stable_ops if o["kind"] == "request")
+stable_notifs = sum(1 for o in stable_ops if o["kind"] == "notification")
+if stable_reqs != 21 or stable_notifs != 4:
+    raise SystemExit(f"Unexpected stable operation count: requests={stable_reqs}, notifications={stable_notifs}")
+
+print(f"check-spec OK: tag={upstream['tag']} stable={len(stable_ops)} experimental={len(ops)-len(stable_ops)}")
+PY

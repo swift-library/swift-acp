@@ -6,11 +6,13 @@
       "xcode": "26.6"
     }
   ],
+  "build_system": "native",
   "format": {
     "paths": [
       "Package.swift",
       "Sources",
-      "Tests"
+      "Tests",
+      "Plugins"
     ]
   },
   "platforms": {
@@ -30,8 +32,8 @@
   },
   "docs": {
     "targets": [
-      "ACPProtocol",
       "ACPRuntime",
+      "ACPProtocol",
       "ACPClient",
       "ACPAgent",
       "ACPStdio",
@@ -40,8 +42,12 @@
   },
   "commands": [
     {
-      "name": "schema-coverage",
-      "run": "scripts/verify-schema-coverage.sh"
+      "name": "spec",
+      "run": "scripts/check-spec"
+    },
+    {
+      "name": "generation",
+      "run": "scripts/check-generation"
     }
   ]
 }

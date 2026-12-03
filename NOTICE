@@ -4,8 +4,8 @@ Copyright (c) 2026 Xudong Xu
 Licensed under Apache License 2.0 with the Swift Runtime Library Exception.
 See LICENSE.txt for the complete terms.
 
-Test fixtures under Tests/ACPProtocolTests/Fixtures/schema/v1/ contain the
+Vendored schema snapshots under Vendor/ACPProtocolSchema/ contain the
 official Agent Client Protocol JSON Schema snapshot (tag schema-v1.35.0,
 commit 065b57951b6b2a91ac5eddd249e145d1f6d54545) from
 https://github.com/agentclientprotocol/agent-client-protocol, licensed under
-Apache License 2.0.
+Apache License 2.0. See Vendor/ACPProtocolSchema/LICENSE for details.

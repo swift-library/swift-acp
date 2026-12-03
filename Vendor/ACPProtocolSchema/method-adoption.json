@@ -1,0 +1,600 @@
+{
+  "schema": "swift-acp.method-adoption.v1",
+  "upstreamTag": "schema-v1.35.0",
+  "operations": [
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "authenticate",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "AuthenticateRequest",
+      "responseType": "AuthenticateResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "initialize",
+      "kind": "request",
+      "binding": "manual",
+      "requestType": "InitializeRequest",
+      "responseType": "InitializeResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "logout",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "LogoutRequest",
+      "responseType": "LogoutResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/cancel",
+      "kind": "notification",
+      "binding": "manual",
+      "requestType": "CancelNotification",
+      "responseType": null
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/close",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "CloseSessionRequest",
+      "responseType": "CloseSessionResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/delete",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "DeleteSessionRequest",
+      "responseType": "DeleteSessionResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/list",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ListSessionsRequest",
+      "responseType": "ListSessionsResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/load",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "LoadSessionRequest",
+      "responseType": "LoadSessionResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/new",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "NewSessionRequest",
+      "responseType": "NewSessionResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/prompt",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "PromptRequest",
+      "responseType": "PromptResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/resume",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ResumeSessionRequest",
+      "responseType": "ResumeSessionResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/set_config_option",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SetSessionConfigOptionRequest",
+      "responseType": "SetSessionConfigOptionResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "agent",
+      "method": "session/set_mode",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SetSessionModeRequest",
+      "responseType": "SetSessionModeResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "elicitation/complete",
+      "kind": "notification",
+      "binding": "generated",
+      "requestType": "CompleteElicitationNotification",
+      "responseType": null
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "elicitation/create",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "CreateElicitationRequest",
+      "responseType": "CreateElicitationResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "fs/read_text_file",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ReadTextFileRequest",
+      "responseType": "ReadTextFileResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "fs/write_text_file",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "WriteTextFileRequest",
+      "responseType": "WriteTextFileResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "session/request_permission",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "RequestPermissionRequest",
+      "responseType": "RequestPermissionResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "session/update",
+      "kind": "notification",
+      "binding": "generated",
+      "requestType": "SessionNotification",
+      "responseType": null
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "terminal/create",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "CreateTerminalRequest",
+      "responseType": "CreateTerminalResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "terminal/kill",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "KillTerminalRequest",
+      "responseType": "KillTerminalResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "terminal/output",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "TerminalOutputRequest",
+      "responseType": "TerminalOutputResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "terminal/release",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ReleaseTerminalRequest",
+      "responseType": "ReleaseTerminalResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "client",
+      "method": "terminal/wait_for_exit",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "WaitForTerminalExitRequest",
+      "responseType": "WaitForTerminalExitResponse"
+    },
+    {
+      "surface": "stable",
+      "receivingSide": "protocol",
+      "method": "$/cancel_request",
+      "kind": "notification",
+      "binding": "runtime",
+      "requestType": "CancelRequestNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "auth/status",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "AuthStatusRequest",
+      "responseType": "AuthStatusResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "authenticate",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "AuthenticateRequest",
+      "responseType": "AuthenticateResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "initialize",
+      "kind": "request",
+      "binding": "manual",
+      "requestType": "InitializeRequest",
+      "responseType": "InitializeResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "logout",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "LogoutRequest",
+      "responseType": "LogoutResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "mcp/message",
+      "kind": "notification",
+      "binding": "generated",
+      "requestType": "MessageMcpNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "providers/disable",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "DisableProviderRequest",
+      "responseType": "DisableProviderResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "providers/list",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ListProvidersRequest",
+      "responseType": "ListProvidersResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "providers/set",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SetProviderRequest",
+      "responseType": "SetProviderResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/archive",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ArchiveSessionRequest",
+      "responseType": "ArchiveSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/cancel",
+      "kind": "notification",
+      "binding": "manual",
+      "requestType": "CancelNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/close",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "CloseSessionRequest",
+      "responseType": "CloseSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/delete",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "DeleteSessionRequest",
+      "responseType": "DeleteSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/fork",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ForkSessionRequest",
+      "responseType": "ForkSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/list",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ListSessionsRequest",
+      "responseType": "ListSessionsResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/load",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "LoadSessionRequest",
+      "responseType": "LoadSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/new",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "NewSessionRequest",
+      "responseType": "NewSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/options",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SessionOptionsRequest",
+      "responseType": "SessionOptionsResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/prompt",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "PromptRequest",
+      "responseType": "PromptResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/resume",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ResumeSessionRequest",
+      "responseType": "ResumeSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/set_config_option",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SetSessionConfigOptionRequest",
+      "responseType": "SetSessionConfigOptionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/set_mode",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SetSessionModeRequest",
+      "responseType": "SetSessionModeResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/set_title",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SetSessionTitleRequest",
+      "responseType": "SetSessionTitleResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/status",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "SessionStatusRequest",
+      "responseType": "SessionStatusResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "agent",
+      "method": "session/unarchive",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "UnarchiveSessionRequest",
+      "responseType": "UnarchiveSessionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "auth/status_update",
+      "kind": "notification",
+      "binding": "generated",
+      "requestType": "AuthStatusUpdateNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "elicitation/complete",
+      "kind": "notification",
+      "binding": "generated",
+      "requestType": "CompleteElicitationNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "elicitation/create",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "CreateElicitationRequest",
+      "responseType": "CreateElicitationResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "fs/read_text_file",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ReadTextFileRequest",
+      "responseType": "ReadTextFileResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "fs/write_text_file",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "WriteTextFileRequest",
+      "responseType": "WriteTextFileResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "mcp/message",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "MessageMcpRequest",
+      "responseType": "MessageMcpResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "session/request_permission",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "RequestPermissionRequest",
+      "responseType": "RequestPermissionResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "session/update",
+      "kind": "notification",
+      "binding": "generated",
+      "requestType": "SessionNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "terminal/create",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "CreateTerminalRequest",
+      "responseType": "CreateTerminalResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "terminal/kill",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "KillTerminalRequest",
+      "responseType": "KillTerminalResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "terminal/output",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "TerminalOutputRequest",
+      "responseType": "TerminalOutputResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "terminal/release",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "ReleaseTerminalRequest",
+      "responseType": "ReleaseTerminalResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "client",
+      "method": "terminal/wait_for_exit",
+      "kind": "request",
+      "binding": "generated",
+      "requestType": "WaitForTerminalExitRequest",
+      "responseType": "WaitForTerminalExitResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "protocol",
+      "method": "$/cancel_request",
+      "kind": "notification",
+      "binding": "runtime",
+      "requestType": "CancelRequestNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "proxy",
+      "method": "proxy/initialize",
+      "kind": "request",
+      "binding": "excluded",
+      "requestType": "InitializeProxyRequest",
+      "responseType": "InitializeProxyResponse"
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "proxy",
+      "method": "proxy/successor",
+      "kind": "notification",
+      "binding": "excluded",
+      "requestType": "ProxySuccessorNotification",
+      "responseType": null
+    },
+    {
+      "surface": "experimental",
+      "receivingSide": "proxy",
+      "method": "proxy/successor",
+      "kind": "request",
+      "binding": "excluded",
+      "requestType": "ProxySuccessorRequest",
+      "responseType": "ProxySuccessorResponse"
+    }
+  ]
+}
