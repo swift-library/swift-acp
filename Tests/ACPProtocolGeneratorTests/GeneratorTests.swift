@@ -157,6 +157,27 @@ struct ACPProtocolGeneratorTests {
     }
   }
 
+  @Test func comparesNestedJSONValuesAcrossTypes() throws {
+    let left = try JSONSerialization.jsonObject(
+      with: Data(
+        #"{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"count":1,"items":[null,"a",true]}"#
+          .utf8))
+    let right = try JSONSerialization.jsonObject(
+      with: Data(
+        #"{"items":[null,"a",true],"count":1.0,"terminal":false,"fs":{"writeTextFile":false,"readTextFile":false}}"#
+          .utf8))
+    let boolVsInt = try JSONSerialization.jsonObject(
+      with: Data(
+        #"{"fs":{"readTextFile":0,"writeTextFile":false},"terminal":false,"count":1,"items":[null,"a",true]}"#
+          .utf8))
+    #expect(jsonValuesEqual(left, right))
+    #expect(!jsonValuesEqual(left, boolVsInt))
+    #expect(!jsonValuesEqual(true, 1))
+    #expect(!jsonValuesEqual(false, 0))
+    #expect(jsonValuesEqual(NSNull(), NSNull()))
+    #expect(!jsonValuesEqual(NSNull(), false))
+  }
+
   @Test func sanitizesDocumentationMarkup() {
     let source = """
       */ @Directive ``Symbol`` <div> and [relative](./foo.md)

@@ -284,3 +284,90 @@ struct SchemaInputs {
     self.roots = roots
   }
 }
+
+func jsonValuesEqual(_ lhs: Any, _ rhs: Any) -> Bool {
+  if lhs is NSNull || rhs is NSNull {
+    return lhs is NSNull && rhs is NSNull
+  }
+  if let left = lhs as? String, let right = rhs as? String {
+    return left == right
+  }
+  if let left = lhs as? [Any], let right = rhs as? [Any] {
+    return left.count == right.count && zip(left, right).allSatisfy(jsonValuesEqual)
+  }
+  if let left = lhs as? [String: Any], let right = rhs as? [String: Any] {
+    guard left.count == right.count else { return false }
+    return left.allSatisfy { key, value in
+      guard let other = right[key] else { return false }
+      return jsonValuesEqual(value, other)
+    }
+  }
+  let leftBool = jsonBoolean(lhs)
+  let rightBool = jsonBoolean(rhs)
+  if leftBool != nil || rightBool != nil {
+    return leftBool == rightBool
+  }
+  if let left = JSONNumber(lhs), let right = JSONNumber(rhs) {
+    return left == right
+  }
+  return false
+}
+
+private func jsonBoolean(_ value: Any) -> Bool? {
+  #if canImport(Darwin)
+    guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else {
+      return nil
+    }
+    return number.boolValue
+  #else
+    return value as? Bool
+  #endif
+}
+
+private enum JSONNumber: Equatable {
+  case signed(Int64)
+  case unsigned(UInt64)
+  case floating(Double)
+
+  init?(_ value: Any) {
+    if let signed = value as? Int64 {
+      self = .signed(signed)
+    } else if let signed = value as? Int {
+      self = .signed(Int64(signed))
+    } else if let unsigned = value as? UInt64 {
+      self = unsigned <= UInt64(Int64.max) ? .signed(Int64(unsigned)) : .unsigned(unsigned)
+    } else if let floating = value as? Double {
+      self = .floating(floating)
+    } else if let number = value as? NSNumber {
+      let type = String(cString: number.objCType)
+      switch type {
+      case "f", "d":
+        self = .floating(number.doubleValue)
+      case "Q":
+        let unsigned = number.uint64Value
+        self = unsigned <= UInt64(Int64.max) ? .signed(Int64(unsigned)) : .unsigned(unsigned)
+      default:
+        self = .signed(number.int64Value)
+      }
+    } else {
+      return nil
+    }
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    switch (lhs, rhs) {
+    case (.signed(let a), .signed(let b)):
+      return a == b
+    case (.unsigned(let a), .unsigned(let b)):
+      return a == b
+    case (.floating(let a), .floating(let b)):
+      return a == b
+    case (.signed(let a), .floating(let b)), (.floating(let b), .signed(let a)):
+      return Double(exactly: a) == b
+    case (.unsigned(let a), .floating(let b)), (.floating(let b), .unsigned(let a)):
+      return Double(exactly: a) == b
+    case (.signed, .unsigned), (.unsigned, .signed):
+      return false
+    }
+  }
+}
