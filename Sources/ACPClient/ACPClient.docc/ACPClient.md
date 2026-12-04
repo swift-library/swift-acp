@@ -2,6 +2,11 @@
 
 Negotiate an ACP connection, send client requests, and subscribe to session updates.
 
+@Metadata {
+  @PageImage(purpose: icon, source: "Logo.png", alt: "swift-acp logo")
+  @PageColor(green)
+}
+
 ## Topics
 
 ### Essentials

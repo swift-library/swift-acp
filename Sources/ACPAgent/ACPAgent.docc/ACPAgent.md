@@ -2,6 +2,11 @@
 
 Serve ACP operations and issue typed calls back to the client.
 
+@Metadata {
+  @PageImage(purpose: icon, source: "Logo.png", alt: "swift-acp logo")
+  @PageColor(green)
+}
+
 ## Topics
 
 ### Essentials
