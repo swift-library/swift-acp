@@ -221,9 +221,7 @@ struct Planner {
     ])
     var raw = inherited.raw.filter { !exclusions.contains($0.key) }
     for (key, value) in local.raw where !exclusions.contains(key) {
-      if let prior = raw[key],
-        !NSDictionary(dictionary: ["value": prior]).isEqual(to: ["value": value])
-      {
+      if let prior = raw[key], !jsonValuesEqual(prior, value) {
         throw local.failure("unsupported inherited intersection of '\(key)'")
       }
       raw[key] = value
@@ -499,9 +497,7 @@ struct Planner {
         guard let field = target.properties[key], let value = object[key] else {
           throw schema.failure("undefined default member \(key)")
         }
-        if let fieldDefault = field.raw["default"],
-          NSDictionary(dictionary: ["value": fieldDefault]).isEqual(to: ["value": value])
-        {
+        if let fieldDefault = field.raw["default"], jsonValuesEqual(fieldDefault, value) {
           return nil
         }
         let memberType = try directReference(field) ?? ""

@@ -284,3 +284,115 @@ struct SchemaInputs {
     self.roots = roots
   }
 }
+
+func jsonValuesEqual(_ lhs: Any, _ rhs: Any) -> Bool {
+  if lhs is NSNull || rhs is NSNull {
+    return lhs is NSNull && rhs is NSNull
+  }
+  if let left = lhs as? String, let right = rhs as? String {
+    return left == right
+  }
+  if let left = lhs as? [Any], let right = rhs as? [Any] {
+    return left.count == right.count && zip(left, right).allSatisfy(jsonValuesEqual)
+  }
+  if let left = lhs as? [String: Any], let right = rhs as? [String: Any] {
+    guard left.count == right.count else { return false }
+    return left.allSatisfy { key, value in
+      guard let other = right[key] else { return false }
+      return jsonValuesEqual(value, other)
+    }
+  }
+  let leftBool = jsonBoolean(lhs)
+  let rightBool = jsonBoolean(rhs)
+  if leftBool != nil || rightBool != nil {
+    return leftBool == rightBool
+  }
+  if let left = JSONNumber(lhs), let right = JSONNumber(rhs) {
+    return left == right
+  }
+  return false
+}
+
+private func jsonBoolean(_ value: Any) -> Bool? {
+  if type(of: value) == Bool.self {
+    return value as? Bool
+  }
+  if value is NSDecimalNumber {
+    return nil
+  }
+  guard let number = value as? NSNumber else { return nil }
+  #if canImport(Darwin)
+    return CFGetTypeID(number) == CFBooleanGetTypeID() ? number.boolValue : nil
+  #else
+    guard let encoded = try? JSONSerialization.data(withJSONObject: [number]) else { return nil }
+    if encoded == Data("[true]".utf8) { return true }
+    if encoded == Data("[false]".utf8) { return false }
+    return nil
+  #endif
+}
+
+private enum JSONNumber: Equatable {
+  case signed(Int64)
+  case unsigned(UInt64)
+  case floating(Double)
+  case decimal(Decimal)
+
+  init?(_ value: Any) {
+    if let decimal = value as? NSDecimalNumber {
+      self = .decimal(decimal.decimalValue)
+    } else if let decimal = value as? Decimal {
+      self = .decimal(decimal)
+    } else if let integer = value as? any BinaryInteger {
+      if let signed = Int64(exactly: integer) {
+        self = .signed(signed)
+      } else if let unsigned = UInt64(exactly: integer) {
+        self = .unsigned(unsigned)
+      } else {
+        return nil
+      }
+    } else if type(of: value) == Double.self, let floating = value as? Double {
+      self = .floating(floating)
+    } else if type(of: value) == Float.self, let floating = value as? Float {
+      self = .floating(Double(floating))
+    } else if let number = value as? NSNumber {
+      let type = String(cString: number.objCType)
+      switch type {
+      case "f", "d":
+        self = .floating(number.doubleValue)
+      case "Q":
+        let unsigned = number.uint64Value
+        self = unsigned <= UInt64(Int64.max) ? .signed(Int64(unsigned)) : .unsigned(unsigned)
+      default:
+        self = .signed(number.int64Value)
+      }
+    } else {
+      return nil
+    }
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    switch (lhs, rhs) {
+    case (.signed(let a), .signed(let b)):
+      return a == b
+    case (.unsigned(let a), .unsigned(let b)):
+      return a == b
+    case (.floating(let a), .floating(let b)):
+      return a == b
+    case (.decimal(let a), .decimal(let b)):
+      return a == b
+    case (.signed(let a), .floating(let b)), (.floating(let b), .signed(let a)):
+      return Double(exactly: a) == b
+    case (.unsigned(let a), .floating(let b)), (.floating(let b), .unsigned(let a)):
+      return Double(exactly: a) == b
+    case (.signed(let a), .decimal(let b)), (.decimal(let b), .signed(let a)):
+      return Decimal(a) == b
+    case (.unsigned(let a), .decimal(let b)), (.decimal(let b), .unsigned(let a)):
+      return Decimal(a) == b
+    case (.floating(let a), .decimal(let b)), (.decimal(let b), .floating(let a)):
+      guard a.isFinite else { return false }
+      return Decimal(a) == b
+    case (.signed, .unsigned), (.unsigned, .signed):
+      return false
+    }
+  }
+}

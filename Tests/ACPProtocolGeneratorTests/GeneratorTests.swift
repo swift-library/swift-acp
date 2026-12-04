@@ -157,6 +157,74 @@ struct ACPProtocolGeneratorTests {
     }
   }
 
+  @Test func comparesNestedJSONValuesAcrossTypes() throws {
+    let left = try JSONSerialization.jsonObject(
+      with: Data(
+        #"{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"count":1,"items":[null,"a",true]}"#
+          .utf8))
+    let right = try JSONSerialization.jsonObject(
+      with: Data(
+        #"{"items":[null,"a",true],"count":1.0,"terminal":false,"fs":{"writeTextFile":false,"readTextFile":false}}"#
+          .utf8))
+    let boolVsInt = try JSONSerialization.jsonObject(
+      with: Data(
+        #"{"fs":{"readTextFile":0,"writeTextFile":false},"terminal":false,"count":1,"items":[null,"a",true]}"#
+          .utf8))
+    #expect(jsonValuesEqual(left, right))
+    #expect(!jsonValuesEqual(left, boolVsInt))
+    #expect(!jsonValuesEqual(true, 1))
+    #expect(!jsonValuesEqual(false, 0))
+    #expect(!jsonValuesEqual(NSNumber(value: true), NSNumber(value: Int8(1))))
+    #expect(!jsonValuesEqual(NSNumber(value: false), NSNumber(value: Int8(0))))
+    #expect(jsonValuesEqual(NSNumber(value: Int8(1)), 1))
+    #expect(jsonValuesEqual(NSNull(), NSNull()))
+    #expect(!jsonValuesEqual(NSNull(), false))
+    #expect(jsonValuesEqual(Int64.max, NSNumber(value: Int64.max)))
+    #expect(!jsonValuesEqual(NSNumber(value: Int64.max), NSNumber(value: Int64.max - 1)))
+    #expect(jsonValuesEqual(UInt64.max, NSNumber(value: UInt64.max)))
+    #expect(!jsonValuesEqual(NSNumber(value: UInt64.max), NSNumber(value: UInt64.max - 1)))
+    #expect(!jsonValuesEqual(Double.nan, Double.nan))
+    #expect(
+      !jsonValuesEqual(
+        NSDecimalNumber(string: "1.0000000000000000001"),
+        NSDecimalNumber(string: "1.0000000000000000002")))
+    #expect(
+      jsonValuesEqual(
+        NSDecimalNumber(string: "1.0000000000000000001"),
+        NSDecimalNumber(string: "1.0000000000000000001")))
+  }
+
+  @Test func mergesEqualInheritedIntersectionsAndRejectsConflicts() throws {
+    let base = Schema(
+      [
+        "type": "object",
+        "additionalProperties": false,
+        "properties": ["name": ["type": "string"]],
+      ], at: "Base")
+    let matching = Schema(
+      [
+        "allOf": [["$ref": "#/$defs/Base"]],
+        "additionalProperties": false,
+        "properties": ["extra": ["type": "boolean"]],
+      ], at: "Matching")
+    var planner = Planner(definitions: ["Base": base, "Matching": matching])
+    let plan = try planner.plan(surface: .stable, operations: [])
+    #expect(plan.declarations.contains { $0.name == "Matching" })
+
+    let conflicting = Schema(
+      [
+        "allOf": [["$ref": "#/$defs/Base"]],
+        "additionalProperties": true,
+      ], at: "Conflicting")
+    var failing = Planner(definitions: ["Base": base, "Conflicting": conflicting])
+    do {
+      _ = try failing.plan(surface: .stable, operations: [])
+      Issue.record("Expected conflicting inherited intersection to fail")
+    } catch let error as GeneratorError {
+      #expect(error.description.contains("unsupported inherited intersection"))
+    }
+  }
+
   @Test func sanitizesDocumentationMarkup() {
     let source = """
       */ @Directive ``Symbol`` <div> and [relative](./foo.md)
