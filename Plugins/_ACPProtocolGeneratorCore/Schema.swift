@@ -320,7 +320,10 @@ private func jsonBoolean(_ value: Any) -> Bool? {
     }
     return number.boolValue
   #else
-    return value as? Bool
+    if let boolean = value as? Bool { return boolean }
+    guard let number = value as? NSNumber else { return nil }
+    let type = String(cString: number.objCType)
+    return (type == "B" || type == "c") ? number.boolValue : nil
   #endif
 }
 
@@ -328,9 +331,14 @@ private enum JSONNumber: Equatable {
   case signed(Int64)
   case unsigned(UInt64)
   case floating(Double)
+  case decimal(Decimal)
 
   init?(_ value: Any) {
-    if let signed = value as? Int64 {
+    if let decimal = value as? Decimal {
+      self = .decimal(decimal)
+    } else if let decimal = value as? NSDecimalNumber {
+      self = .decimal(decimal.decimalValue)
+    } else if let signed = value as? Int64 {
       self = .signed(signed)
     } else if let signed = value as? Int {
       self = .signed(Int64(signed))
@@ -362,10 +370,19 @@ private enum JSONNumber: Equatable {
       return a == b
     case (.floating(let a), .floating(let b)):
       return a == b
+    case (.decimal(let a), .decimal(let b)):
+      return a == b
     case (.signed(let a), .floating(let b)), (.floating(let b), .signed(let a)):
       return Double(exactly: a) == b
     case (.unsigned(let a), .floating(let b)), (.floating(let b), .unsigned(let a)):
       return Double(exactly: a) == b
+    case (.signed(let a), .decimal(let b)), (.decimal(let b), .signed(let a)):
+      return Decimal(a) == b
+    case (.unsigned(let a), .decimal(let b)), (.decimal(let b), .unsigned(let a)):
+      return Decimal(a) == b
+    case (.floating(let a), .decimal(let b)), (.decimal(let b), .floating(let a)):
+      guard a.isFinite else { return false }
+      return Decimal(a) == b
     case (.signed, .unsigned), (.unsigned, .signed):
       return false
     }
