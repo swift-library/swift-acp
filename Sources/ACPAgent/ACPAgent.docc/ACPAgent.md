@@ -3,7 +3,7 @@
 Serve ACP operations and issue typed calls back to the client.
 
 @Metadata {
-  @PageImage(purpose: icon, source: "Logo.png", alt: "swift-acp logo")
+  @PageImage(purpose: icon, source: "acpagent-icon.png", alt: "swift-acp logo")
   @PageColor(green)
 }
 

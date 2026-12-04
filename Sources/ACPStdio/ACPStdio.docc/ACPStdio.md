@@ -3,7 +3,7 @@
 Exchange ACP messages over NDJSON pipes on macOS and Linux.
 
 @Metadata {
-  @PageImage(purpose: icon, source: "Logo.png", alt: "swift-acp logo")
+  @PageImage(purpose: icon, source: "acpstdio-icon.png", alt: "swift-acp logo")
   @PageColor(green)
 }
 

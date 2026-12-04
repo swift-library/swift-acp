@@ -3,7 +3,7 @@
 JSON-RPC connections, message transports, and wire primitives.
 
 @Metadata {
-  @PageImage(purpose: icon, source: "Logo.png", alt: "swift-acp logo")
+  @PageImage(purpose: icon, source: "acpruntime-icon.png", alt: "swift-acp logo")
   @PageColor(green)
 }
 

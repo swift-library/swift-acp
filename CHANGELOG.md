@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.1
+
+- Give each library module's DocC catalog a unique icon resource name so
+  multi-module `docc merge` builds succeed without image reference collisions.
+
 ## 0.1.0
 
 - Initial Swift 6.3 SDK for Agent Client Protocol (ACP) v1, with generated
