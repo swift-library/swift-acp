@@ -314,16 +314,20 @@ func jsonValuesEqual(_ lhs: Any, _ rhs: Any) -> Bool {
 }
 
 private func jsonBoolean(_ value: Any) -> Bool? {
+  if type(of: value) == Bool.self {
+    return value as? Bool
+  }
+  if value is NSDecimalNumber {
+    return nil
+  }
+  guard let number = value as? NSNumber else { return nil }
   #if canImport(Darwin)
-    guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else {
-      return nil
-    }
-    return number.boolValue
+    return CFGetTypeID(number) == CFBooleanGetTypeID() ? number.boolValue : nil
   #else
-    if let boolean = value as? Bool { return boolean }
-    guard let number = value as? NSNumber else { return nil }
-    let type = String(cString: number.objCType)
-    return (type == "B" || type == "c") ? number.boolValue : nil
+    guard let encoded = try? JSONSerialization.data(withJSONObject: [number]) else { return nil }
+    if encoded == Data("[true]".utf8) { return true }
+    if encoded == Data("[false]".utf8) { return false }
+    return nil
   #endif
 }
 
@@ -334,18 +338,22 @@ private enum JSONNumber: Equatable {
   case decimal(Decimal)
 
   init?(_ value: Any) {
-    if let decimal = value as? Decimal {
-      self = .decimal(decimal)
-    } else if let decimal = value as? NSDecimalNumber {
+    if let decimal = value as? NSDecimalNumber {
       self = .decimal(decimal.decimalValue)
-    } else if let signed = value as? Int64 {
-      self = .signed(signed)
-    } else if let signed = value as? Int {
-      self = .signed(Int64(signed))
-    } else if let unsigned = value as? UInt64 {
-      self = unsigned <= UInt64(Int64.max) ? .signed(Int64(unsigned)) : .unsigned(unsigned)
-    } else if let floating = value as? Double {
+    } else if let decimal = value as? Decimal {
+      self = .decimal(decimal)
+    } else if let integer = value as? any BinaryInteger {
+      if let signed = Int64(exactly: integer) {
+        self = .signed(signed)
+      } else if let unsigned = UInt64(exactly: integer) {
+        self = .unsigned(unsigned)
+      } else {
+        return nil
+      }
+    } else if type(of: value) == Double.self, let floating = value as? Double {
       self = .floating(floating)
+    } else if type(of: value) == Float.self, let floating = value as? Float {
+      self = .floating(Double(floating))
     } else if let number = value as? NSNumber {
       let type = String(cString: number.objCType)
       switch type {
